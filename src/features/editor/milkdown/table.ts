@@ -1,7 +1,7 @@
 // GFM table actions in rich text (#309), the twin of codemirror/table.ts: each one rebuilds the
 // table around the caret and replaces it in one transaction, so one Ctrl+Z restores it. Outside a
-// table, on the header row, when the first body row has no cell to copy, or on a table's only body
-// row or column, nothing changes.
+// table, on the header row, or on a table's only body row or column, nothing changes. Insert row
+// does nothing when the first body row has no cell to copy.
 import { Fragment, type Node, type NodeType } from '@milkdown/kit/prose/model';
 import { Selection, type EditorState, type Transaction } from '@milkdown/kit/prose/state';
 import { findTable } from '@milkdown/kit/prose/tables';
