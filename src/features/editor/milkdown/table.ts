@@ -1,6 +1,7 @@
 // GFM table actions in rich text (#309), the twin of codemirror/table.ts: each one rebuilds the
 // table around the caret and replaces it in one transaction, so one Ctrl+Z restores it. Outside a
-// table, on the header row, or on a table's only body row or column, nothing changes.
+// table, on the header row, when the first body row has no cell to copy, or on a table's only body
+// row or column, nothing changes.
 import { Fragment, type Node, type NodeType } from '@milkdown/kit/prose/model';
 import { Selection, type EditorState, type Transaction } from '@milkdown/kit/prose/state';
 import { findTable } from '@milkdown/kit/prose/tables';
@@ -80,7 +81,11 @@ function insertRow(state: EditorState, table: CaretTable, at: number): TableEdit
   // A body row can't go above the header
   if (at < 1 || at > table.rows.length) return null;
 
+  // The new row copies the first body row's cell type, so that row needs a cell, as insertColumn requires
   const template = table.rows[1];
+
+  if (!template || template.cells.length === 0) return null;
+
   const cellType = template.cells[0].type;
   const cells = table.rows[0].cells.map((header) => emptyCell(state, cellType, header.attrs.alignment));
   const rows = [...table.rows];

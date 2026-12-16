@@ -378,11 +378,15 @@ function editTable(model: TableModel, action: TableAction): TableModel | null {
 
 /**
  * Applies a table action to the table around the caret and formats it, as one transaction (one
- * Ctrl+Z). Outside a table, or where the action doesn't apply (the header row, the only body row or
- * column), nothing changes.
+ * Ctrl+Z). Outside a table, with several carets, or where the action doesn't apply (the header
+ * row, the only body row or column), nothing changes.
  */
 export function runTableAction(view: EditorView, action: TableAction): void {
   const { state } = view;
+
+  // Several carets: same as Tab. Writing the table would keep only the main caret.
+  if (state.selection.ranges.length > 1) return;
+
   const model = tableAt(state, state.selection.main.head);
 
   if (!model || model.rows.length === 0) return;
